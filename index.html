@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公告看板 - 作業管理平台</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/module.css">
+  <style>
+    .auto-icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-left: 4px;
+      vertical-align: middle;
+      opacity: 0.9;
+      color: #ff8a00; /* 橘色 */
+    }
+    .auto-icon svg { width: 100%; height: 100%; display: block; }
+    .auto-icon svg * { fill: currentColor; stroke: none; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-brand">📋 作業管理平台</a>
+      <ul class="navbar-menu">
+        <li><a href="index.html" class="active">首頁</a></li>
+        <li><a href="skills.html">職能</a></li>
+        <li><a href="workflow.html">作業程序</a></li>
+        <li><a href="project-tasks.html">專案任務</a></li>
+        <li><a href="agency.html">總覽</a></li>
+        <li><a href="admin.html">管理</a></li>
+      </ul>
+      <div class="navbar-user">
+        <span class="user-info">👤 管理員 (Admin)</span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">登出</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding: 40px 0; text-align: center; background: linear-gradient(135deg, #007d7d 0%, #009944 100%); color: white;">
+    <div class="container">
+      <h1>👋 歡迎回來，張小明</h1>
+      <p>今天是 2025年12月23日，以下是您的個人職能概況與最新公告</p>
+    </div>
+  </section>
+
+  <div id="personalDashboard" class="module-shell" style="max-width: 1200px; margin: -30px auto 20px; padding: 0 20px;">
+    <!-- 個人區塊將由 JS 動態生成 -->
+  </div>
+
+  <main class="module-shell" style="max-width: 1200px; margin: 0 auto 60px; padding: 0 20px;">
+    <section class="module-section">
+      <div class="section-header" style="margin-bottom: 20px;">
+        <h2 style="font-size: 1.5rem; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+          <span>📢 部門公告與宣導</span>
+        </h2>
+      </div>
+      <div class="module-toolbar">
+        <div id="announcementTabs">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="dept">部門</button>
+          <button class="chip" data-filter="job">職能</button>
+          <button class="chip" data-filter="train">訓練</button>
+        </div>
+        <button class="btn btn--primary" id="newAnnouncement">發佈公告</button>
+      </div>
+      <div id="announcementGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <!-- 快速新增公告彈窗 -->
+  <div id="announcementModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>快速新增公告</h3>
+        <button id="closeAnnouncementModal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="announcementForm" class="announcement-form" style="box-shadow: none; padding: 0; margin: 0;">
+          <div class="form-row">
+            <label>分類</label>
+            <select id="announcementType" required>
+              <option value="dept">部門宣導</option>
+              <option value="job">職能作業</option>
+              <option value="train">教育訓練</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>標題</label>
+            <input id="announcementTitle" type="text" placeholder="輸入標題" required>
+          </div>
+          <div class="form-row">
+            <label>摘要</label>
+            <textarea id="announcementExcerpt" placeholder="輸入摘要" required></textarea>
+          </div>
+          <div class="form-row">
+            <label>關聯作業</label>
+            <input id="announcementTasks" type="text" list="taskList" placeholder="例如：每日 NAV 計算, 月度資產負債表申報">
+            <datalist id="taskList">
+              <!-- 將由 JS 動態生成 -->
+            </datalist>
+          </div>
+          <div class="form-row">
+            <label>附件上傳</label>
+            <input id="announcementAttachments" type="file" multiple>
+          </div>
+          <div class="form-row" id="participantsRow" style="display: none;">
+            <label>參與人員</label>
+            <input id="announcementParticipants" type="text" list="employeeList" placeholder="例如：張小明, 李美玲">
+            <datalist id="employeeList">
+              <option value="張小明"></option>
+              <option value="李美玲"></option>
+              <option value="王大華"></option>
+              <option value="陳小芳"></option>
+              <option value="林志明"></option>
+              <option value="黃美容"></option>
+              <option value="吳德安"></option>
+              <option value="曾靖雯"></option>
+              <option value="陳志豪"></option>
+            </datalist>
+          </div>
+          <div class="form-row form-row--actions">
+            <button type="reset" class="btn btn--ghost">清除</button>
+            <button type="submit" class="btn btn--primary">加入公告</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 詳情彈窗 -->
+  <div id="detailModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h3 id="modalTitle">詳情列表</h3>
+        <button id="closeDetailModal" class="btn-close">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body">
+        <!-- 內容由 JS 動態生成 -->
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>2025 作業管理平台 • 來自整合 Demo</p>
+  </footer>
+
+  <script defer src="js/app.js"></script>
+</body>
+</html>

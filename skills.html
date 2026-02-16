@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>職能管理 - 作業管理平台</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/module.css">
+  <style>
+    .auto-icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      margin-left: 4px;
+      vertical-align: middle;
+      opacity: 0.9;
+      color: #ff8a00; /* 橘色 */
+    }
+    .auto-icon svg { width: 100%; height: 100%; display: block; }
+    .auto-icon svg * { fill: currentColor; stroke: none; }
+    .auto-icon[title] { cursor: help; }
+
+    /* Collapsible Category Styles */
+    details.skill-category-details summary::-webkit-details-marker {
+      display: none;
+    }
+    details.skill-category-details summary {
+      list-style: none;
+    }
+    details.skill-category-details[open] .details-arrow {
+      transform: rotate(180deg);
+    }
+    .details-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .completion-ratio-box:hover {
+      background: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-brand">📋 作業管理平台</a>
+      <ul class="navbar-menu">
+        <li><a href="index.html">首頁</a></li>
+        <li><a href="skills.html" class="active">職能</a></li>
+        <li><a href="workflow.html">作業程序</a></li>
+        <li><a href="project-tasks.html">專案任務</a></li>
+        <li><a href="agency.html">總覽</a></li>
+        <li><a href="admin.html">管理</a></li>
+      </ul>
+      <div class="navbar-user">
+        <span class="user-info">👤 管理員 (Admin)</span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">登出</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding: 60px 0; text-align: center;">
+    <div class="container">
+      <h1>👥 職能管理</h1>
+    </div>
+  </section>
+
+  <main class="module-shell" style="max-width: 1200px; margin: -40px auto 60px; padding: 0 20px;">
+    <section class="module-section">
+      <div class="module-toolbar">
+        <div id="skillTabs">
+          <button class="chip active" data-target="categories">職能分類</button>
+          <button class="chip" data-target="departments">部門列表</button>
+          <button class="chip" data-target="employees">員工列表</button>
+          <button class="chip" data-target="overview">技能總覽</button>
+          <button class="chip" data-target="status">管理人員現況</button>
+        </div>
+        <div id="timeFilter" style="margin-left: auto; display: flex; gap: 10px; align-items: center;">
+          <span style="font-size: 0.9rem; color: #64748b;">時間篩選：</span>
+          <select id="skillTimeRange" class="form-control" style="width: 120px; padding: 4px 8px; font-size: 0.9rem;">
+            <option value="all">全部</option>
+            <option value="3years">近3年</option>
+            <option value="2years">近2年</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="skill-panel" data-panel="categories"></div>
+      <div class="skill-panel" data-panel="departments"></div>
+      <div class="skill-panel" data-panel="employees"></div>
+      <div class="skill-panel" data-panel="overview"></div>
+      <div class="skill-panel" data-panel="status"></div>
+    </section>
+  </main>
+
+  <!-- 詳情彈窗 -->
+  <div id="detailModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h3 id="modalTitle">詳情列表</h3>
+        <button id="closeDetailModal" class="btn-close">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body">
+        <!-- 內容由 JS 動態生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 工作編輯/移轉彈窗 -->
+  <div id="workEditModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 id="workEditTitle">人員工作編輯/移轉</h3>
+        <button id="closeWorkEditModal" class="btn-close">&times;</button>
+      </div>
+      <div id="workEditBody" class="modal-body">
+        <div id="workEditEmployeeInfo" style="margin-bottom: 15px; font-weight: bold; color: #1e293b;"></div>
+        
+        <!-- 新增工作區塊 -->
+        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+          <h5 style="margin: 0 0 10px 0; color: #475569; font-size: 0.9rem;">➕ 新增工作指派</h5>
+          <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+            <div class="form-row" style="flex: 1; min-width: 150px; margin: 0;">
+              <label style="font-size: 0.8rem;">主分類</label>
+              <select id="addWorkCategory" class="form-control" style="padding: 6px;">
+                <option value="">請選擇分類...</option>
+              </select>
+            </div>
+            <div class="form-row" style="flex: 1; min-width: 150px; margin: 0;">
+              <label style="font-size: 0.8rem;">工作項目</label>
+              <select id="addWorkItem" class="form-control" style="padding: 6px;">
+                <option value="">請先選擇分類</option>
+              </select>
+            </div>
+            <button id="addWorkBtn" class="btn btn--primary" style="padding: 8px 20px; height: 38px;">新增</button>
+          </div>
+        </div>
+
+        <div class="work-list-container" style="max-height: 250px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+          <table class="skills-table" style="margin: 0;">
+            <thead>
+              <tr>
+                <th style="width: 40px;"><input type="checkbox" id="selectAllWork"></th>
+                <th>工作名稱</th>
+                <th>類別</th>
+              </tr>
+            </thead>
+            <tbody id="workEditList">
+              <!-- 動態生成 -->
+            </tbody>
+          </table>
+        </div>
+        <div class="work-edit-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button id="removeWorkBtn" class="btn btn--danger" style="padding: 8px 16px;">移除選中工作</button>
+          <div style="flex-grow: 1;"></div>
+          <div style="display: flex; gap: 5px; align-items: center;">
+            <span>移轉至：</span>
+            <select id="transferTarget" class="form-control" style="width: 120px; padding: 6px;">
+              <!-- 動態生成 -->
+            </select>
+            <button id="transferWorkBtn" class="btn btn--primary" style="padding: 8px 16px;">執行移轉</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人員現況編輯彈窗 -->
+  <div id="statusEditModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 id="statusEditTitle">登錄人員現況 (請假/交接)</h3>
+        <button id="closeStatusEditModal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="statusEditForm">
+          <div class="form-row">
+            <label>類型</label>
+            <select id="statusType" class="form-control" required>
+              <option value="leave">代理 (暫時替補/請假)</option>
+              <option value="handover">工作交接 (永久離職)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>人員</label>
+            <select id="statusEmployee" class="form-control" required></select>
+          </div>
+          
+          <!-- 工作項目指派區塊 -->
+          <div id="statusTaskListContainer" style="margin-top: 15px; display: none; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; background: #f8fafc;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <label style="font-weight: bold; color: #475569;">📋 負責工作項目</label>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="statusSelectAllBtn" class="btn-small">全選</button>
+                <button type="button" id="statusDeselectAllBtn" class="btn-small">取消全選</button>
+              </div>
+            </div>
+            <div id="statusTaskList" style="max-height: 150px; overflow-y: auto; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; padding: 5px;">
+              <!-- 動態生成工作項目 -->
+            </div>
+            <div style="font-size: 0.8rem; color: #64748b;">
+              💡 勾選欲指派的工作。若需指派給不同人，請使用下方的「詳細工作指派」。
+            </div>
+          </div>
+
+          <div id="leaveFields">
+            <div style="display: flex; gap: 10px;">
+              <div class="form-row" style="flex: 1;">
+                <label>開始日期</label>
+                <input type="date" id="statusStartDate" class="form-control">
+              </div>
+              <div class="form-row" style="flex: 1;">
+                <label>結束日期</label>
+                <input type="date" id="statusEndDate" class="form-control">
+              </div>
+            </div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 10px;">
+              💡 代理人將依據「系統管理 > 工作指派」設定之第1、2、3代理人自動遞補。
+            </div>
+          </div>
+          <div id="handoverFields" style="display: none;">
+            <div class="form-row">
+              <label>生效日期</label>
+              <input type="date" id="statusEffectiveDate" class="form-control">
+            </div>
+            <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 10px;">
+              💡 接手人將依據「系統管理 > 工作指派」設定之接手人員自動更新。
+            </div>
+          </div>
+          <div class="form-row">
+            <label>原因/備註</label>
+            <textarea id="statusReason" class="form-control" rows="3"></textarea>
+          </div>
+          <div style="text-align: right; margin-top: 20px;">
+            <button type="button" id="detailedHandoverBtn" class="btn btn--ghost" style="margin-right: 10px; display: none;">⚙️ 詳細工作指派</button>
+            <button type="submit" class="btn btn--primary">儲存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 詳細工作指派彈窗 -->
+  <div id="handoverDetailModal" class="modal">
+    <div class="modal-content" style="max-width: 900px;">
+      <div class="modal-header">
+        <h3 id="handoverDetailTitle">詳細工作指派 - <span id="handoverEmployeeName"></span></h3>
+        <button id="closeHandoverDetailModal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;">
+          <!-- 左側：待交接工作列表 -->
+          <div style="border-right: 1px solid #e2e8f0; padding-right: 20px;">
+            <h5 style="margin-bottom: 10px; color: #475569;">📋 待交接/代理工作</h5>
+            <div id="sourceTaskList" style="max-height: 400px; overflow-y: auto;">
+              <!-- 動態生成工作項目 -->
+            </div>
+          </div>
+          <!-- 右側：指派設定 -->
+          <div>
+            <h5 style="margin-bottom: 10px; color: #475569;">🎯 指派設定</h5>
+            <div id="assignmentForm" style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <div class="form-row">
+                <label>接手/代理人</label>
+                <select id="assignTarget" class="form-control"></select>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <div class="form-row" style="flex: 1;">
+                  <label>開始日期</label>
+                  <input type="date" id="assignStartDate" class="form-control">
+                </div>
+                <div class="form-row" style="flex: 1;">
+                  <label>結束日期</label>
+                  <input type="date" id="assignEndDate" class="form-control">
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <button id="confirmAssignBtn" class="btn btn--primary btn--sm">確認指派選中項目</button>
+              </div>
+            </div>
+            <div style="margin-top: 20px;">
+              <h5 style="margin-bottom: 10px; color: #475569;">📝 已設定指派明細</h5>
+              <div id="assignedList" style="max-height: 200px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px; font-size: 0.9rem;">
+                <!-- 動態生成已指派明細 -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align: right; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+          <button id="saveHandoverDetailBtn" class="btn btn--primary">完成並儲存明細</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>2025 作業管理平台 • 職能分頁</p>
+  </footer>
+
+  <script defer src="js/app.js"></script>
+  <script defer>
+    (function () {
+      const gearSvg = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06A2 2 0 1 1 2.28 16.9l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09c.7 0 1.28-.4 1.51-1a1.65 1.65 0 0 0-.33-1.82L4.31 3.28A2 2 0 1 1 7.14.45l.06.06A1.65 1.65 0 0 0 9 1.24c.22.6.8 1 1.51 1H11a2 2 0 1 1 4 0h.09c.7 0 1.28-.4 1.51-1a1.65 1.65 0 0 0 1.6-1.8l.01-.1A2 2 0 1 1 21.72 3.1l-.06.06a1.65 1.65 0 0 0-.33 1.82c.22.6.8 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.28.4-1.51 1z" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      function createIconNode(title) {
+        const span = document.createElement('span');
+        span.className = 'auto-icon';
+        span.title = title || '自動化項目';
+        span.setAttribute('aria-label', title || '自動化項目');
+        span.innerHTML = gearSvg;
+        return span;
+      }
+
+      function markAutomated(root) {
+        root = root || document;
+        const selectors = 'td,th,li,span,a';
+        const nodes = root.querySelectorAll(selectors);
+        nodes.forEach(node => {
+          if (node.dataset && node.dataset.automationIconAdded) return;
+          const text = (node.textContent || '').trim();
+          const hasAuto = text.includes('自動化') || text.includes('自動') || node.classList.contains('automated') || node.dataset.automated === 'true';
+          if (hasAuto) {
+            node.dataset.automationIconAdded = '1';
+            const icon = createIconNode('自動化');
+            node.appendChild(icon);
+          }
+        });
+      }
+
+      // run after initial load
+      document.addEventListener('DOMContentLoaded', () => markAutomated(document));
+
+      // also observe mutations to handle dynamic content populated by app.js
+      const obs = new MutationObserver(muts => {
+        muts.forEach(m => {
+          if (m.addedNodes && m.addedNodes.length) {
+            m.addedNodes.forEach(n => {
+              if (n.nodeType === 1) markAutomated(n);
+            });
+          }
+        });
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系統管理 - 作業管理平台</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-brand">📋 作業管理平台</a>
+      <ul class="navbar-menu">
+        <li><a href="index.html">首頁</a></li>
+        <li><a href="skills.html">職能</a></li>
+        <li><a href="workflow.html">作業程序</a></li>
+        <li><a href="project-tasks.html">專案任務</a></li>
+        <li><a href="agency.html">總覽</a></li>
+        <li><a href="admin.html" class="active">管理</a></li>
+      </ul>
+      <div class="navbar-user">
+        <span class="user-info">👤 管理員 (Admin)</span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">登出</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding: 60px 0; text-align: center;">
+    <div class="container">
+      <h1>⚙️ 系統管理</h1>
+    </div>
+  </section>
+
+  <main class="module-shell" style="max-width: 1200px; margin: -40px auto 60px; padding: 0 20px;">
+    <section class="module-section">
+      <div class="module-toolbar">
+        <div id="adminTabs">
+            <button class="chip active" data-target="skillCategories">職能分類管理</button>
+            <button class="chip" data-target="taskCategories">工作指派管理</button>
+            <button class="chip" data-target="employees">人員管理</button>
+            <button class="chip" data-target="riskNotifications">作業風險通報</button>
+            <button class="chip" data-target="operationErrors">作業疏失</button>
+            <button class="chip" data-target="contributions">貢獻度/優化</button>
+            <button class="chip" data-target="keyTalent">關鍵人才指數</button>
+            <button class="chip" data-target="settings">系統設定</button>
+        </div>
+      </div>
+
+      <!-- 職能分類管理面板 -->
+      <div class="admin-panel active" data-panel="skillCategories">
+        <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3 style="margin: 0;">職能分類列表</h3>
+          <button class="btn btn--primary" id="addSkillCategoryBtn">➕ 新增職能分類</button>
+        </div>
+        
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 80px;">順序</th>
+              <th>分類名稱</th>
+              <th style="width: 100px;">狀態</th>
+              <th style="width: 150px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="skillCategoriesTableBody">
+            <tr>
+              <td>1</td>
+              <td><a href="javascript:void(0)" class="category-link" onclick="openTaskItemModal(1, '基金管理技能')" title="點擊管理工作項目">基金管理技能</a></td>
+              <td><span class="status-badge status-active">啟用</span></td>
+              <td>
+                <button class="btn-icon" onclick="editSkillCategory(1)" title="編輯">✏️</button>
+                <button class="btn-icon" onclick="deleteSkillCategory(1)" title="刪除">🗑️</button>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><a href="javascript:void(0)" class="category-link" onclick="openTaskItemModal(2, '申報作業技能')" title="點擊管理工作項目">申報作業技能</a></td>
+              <td><span class="status-badge status-active">啟用</span></td>
+              <td>
+                <button class="btn-icon" onclick="editSkillCategory(2)" title="編輯">✏️</button>
+                <button class="btn-icon" onclick="deleteSkillCategory(2)" title="刪除">🗑️</button>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><a href="javascript:void(0)" class="category-link" onclick="openTaskItemModal(3, '系統操作技能')" title="點擊管理工作項目">系統操作技能</a></td>
+              <td><span class="status-badge status-active">啟用</span></td>
+              <td>
+                <button class="btn-icon" onclick="editSkillCategory(3)" title="編輯">✏️</button>
+                <button class="btn-icon" onclick="deleteSkillCategory(3)" title="刪除">🗑️</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 任務分類管理面板 -->
+      <div class="admin-panel" data-panel="taskCategories" style="display: none;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 30px;">
+          <!-- 職能分類列表 -->
+          <div>
+            <h4 style="margin-bottom: 15px; border-bottom: 2px solid #2196F3; padding-bottom: 10px;">職能分類</h4>
+            <div id="skillCategoriesForAssignment" style="display: flex; flex-direction: column; gap: 8px;">
+              <div class="category-item" data-category-id="1" onclick="loadCategoryTasks(1)" style="padding: 10px; border-left: 3px solid #ccc; cursor: pointer; border-radius: 2px; transition: all 0.3s;">
+                基金管理技能
+              </div>
+              <div class="category-item" data-category-id="2" onclick="loadCategoryTasks(2)" style="padding: 10px; border-left: 3px solid #ccc; cursor: pointer; border-radius: 2px; transition: all 0.3s;">
+                申報作業技能
+              </div>
+              <div class="category-item" data-category-id="3" onclick="loadCategoryTasks(3)" style="padding: 10px; border-left: 3px solid #ccc; cursor: pointer; border-radius: 2px; transition: all 0.3s;">
+                系統操作技能
+              </div>
+            </div>
+          </div>
+
+          <!-- 工作項目列表 -->
+          <div>
+            <h4 style="margin-bottom: 15px; border-bottom: 2px solid #2196F3; padding-bottom: 10px;">工作項目</h4>
+            <div id="taskItemsForAssignment" style="display: flex; flex-direction: column; gap: 8px;">
+              <p style="color: #999; font-size: 14px; text-align: center; padding: 20px 0;">請先選擇職能分類</p>
+            </div>
+          </div>
+
+          <!-- 人員指派面板 -->
+          <div>
+            <h4 style="margin-bottom: 15px; border-bottom: 2px solid #2196F3; padding-bottom: 10px;">人員指派</h4>
+            <div id="assignmentPanel" style="display: none;">
+              <div style="margin-bottom: 15px;">
+                <p style="font-weight: bold; margin-bottom: 8px;">選擇工作項目：</p>
+                <p id="selectedTaskName" style="color: #2196F3; font-size: 14px; padding: 10px; background: #f5f5f5; border-radius: 4px; margin: 0;"></p>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 15px; max-height: 500px; overflow-y: auto;">
+                <!-- 經辦 -->
+                <div style="border: 1px solid #ddd; padding: 12px; border-radius: 4px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-weight: bold; margin-bottom: 8px; color: #d32f2f;">
+                    <span>●</span> 經辦
+                  </label>
+                  <select id="assignPrincipal" class="form-control" style="width: 100%;">
+                    <option value="">-- 選擇經辦人 --</option>
+                  </select>
+                </div>
+
+                <!-- 第1代理 -->
+                <div style="border: 1px solid #ddd; padding: 12px; border-radius: 4px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-weight: bold; margin-bottom: 8px; color: #f57c00;">
+                    <span>●</span> 第1代理
+                  </label>
+                  <select id="assignDelegate1" class="form-control" style="width: 100%;">
+                    <option value="">-- 選擇第1代理人 --</option>
+                  </select>
+                </div>
+
+                <!-- 第2代理 -->
+                <div style="border: 1px solid #ddd; padding: 12px; border-radius: 4px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-weight: bold; margin-bottom: 8px; color: #0097a7;">
+                    <span>●</span> 第2代理
+                  </label>
+                  <select id="assignDelegate2" class="form-control" style="width: 100%;">
+                    <option value="">-- 選擇第2代理人 --</option>
+                  </select>
+                </div>
+
+                <!-- 第3代理 -->
+                <div style="border: 1px solid #ddd; padding: 12px; border-radius: 4px;">
+                  <label style="display: flex; align-items: center; gap: 8px; font-weight: bold; margin-bottom: 8px; color: #6a1b9a;">
+                    <span>●</span> 第3代理
+                  </label>
+                  <select id="assignDelegate3" class="form-control" style="width: 100%;">
+                    <option value="">-- 選擇第3代理人 --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn--primary" onclick="saveAssignment()" style="flex: 1;">✅ 儲存指派</button>
+                <button class="btn btn--ghost" onclick="resetAssignment()" style="flex: 1;">🔄 清空</button>
+              </div>
+            </div>
+
+            <div id="noSelectionHint" style="color: #999; font-size: 14px; text-align: center; padding: 20px 0;">
+              請先選擇工作項目
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 系統設定面板 -->
+      <div class="admin-panel" data-panel="settings" style="display: none;">
+        <p style="color: #666; text-align: center; padding: 40px;">此功能尚未開放</p>
+      </div>
+
+      <!-- 人員管理面板 -->
+      <div class="admin-panel" data-panel="employees" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0;">人員列表</h3>
+          <button class="btn btn--primary" id="addEmployeeBtn">➕ 新增人員</button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:100px;">姓名</th>
+              <th style="width:100px;">部門</th>
+              <th style="width:80px;">年資</th>
+              <th>技能</th>
+              <th style="width:150px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="employeesTableBody">
+            <!-- 由 JS 動態生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 作業風險通報面板 -->
+      <div class="admin-panel" data-panel="riskNotifications" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0;">作業風險通報列表</h3>
+          <button class="btn btn--primary" onclick="openRiskModal()">➕ 新增風險通報</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:100px;">日期</th>
+              <th style="width:100px;">人員</th>
+              <th style="width:200px;">影響作業</th>
+              <th>風險描述</th>
+              <th>改善措施</th>
+              <th style="width:100px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="riskTableBody">
+            <!-- 內容由 JS 動態生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 作業疏失面板 -->
+      <div class="admin-panel" data-panel="operationErrors" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0;">作業疏失列表</h3>
+          <button class="btn btn--primary" onclick="openErrorModal()">➕ 新增作業疏失</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:100px;">日期</th>
+              <th style="width:100px;">人員</th>
+              <th style="width:150px;">對應作業</th>
+              <th>疏失內容</th>
+              <th>改善措施</th>
+              <th style="width:100px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="errorTableBody">
+            <!-- 內容由 JS 動態生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 貢獻度/優化面板 -->
+      <div class="admin-panel" data-panel="contributions" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0;">貢獻度/優化列表</h3>
+          <button class="btn btn--primary" onclick="openContributionModal()">➕ 新增貢獻/優化</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:100px;">日期</th>
+              <th style="width:100px;">人員</th>
+              <th style="width:150px;">對應作業</th>
+              <th>優化描述</th>
+              <th style="width:100px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="contributionTableBody">
+            <!-- 內容由 JS 動態生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 關鍵人才指數管理面板 -->
+      <div class="admin-panel" data-panel="keyTalent" style="display: none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0;">🌟 關鍵人才指數管理</h3>
+          <button class="btn btn--primary" onclick="openKeyTalentModal()">➕ 編輯人才指標</button>
+        </div>
+        
+        <div style="background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+          <h5 style="margin: 0 0 10px 0; color: #475569;">📊 評估維度說明</h5>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 0.85rem; color: #64748b;">
+            <div>📈 <strong>KPI超額達成率</strong> (0-200%)</div>
+            <div>🎯 <strong>技能掌握數</strong> (總技能數量)</div>
+            <div>🏆 <strong>關鍵證照數量</strong> (0-5張)</div>
+            <div>💡 <strong>改善效益ROI</strong> (單位:元)</div>
+            <div>👥 <strong>導師時數</strong> (單位:小時)</div>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:100px;">人員</th>
+              <th style="width:100px;">部門</th>
+              <th style="text-align:center;">KPI達成率<br/>(%)</th>
+              <th style="text-align:center;">技能數量</th>
+              <th style="text-align:center;">關鍵證照<br/>(張)</th>
+              <th style="text-align:center;">改善效益<br/>(元)</th>
+              <th style="text-align:center;">導師時數<br/>(小時)</th>
+              <th style="width:100px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="keyTalentTableBody">
+            <!-- 內容由 JS 動態生成 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 職能分類管理 Modal -->
+  <div id="skillCategoryModal" class="modal">
+    <div class="modal-content" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 id="skillCategoryModalTitle">職能分類管理</h2>
+        <button class="modal-close" onclick="closeSkillCategoryModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="skillCategoryForm">
+          <div class="form-group">
+            <label for="parentCategory">職能分類</label>
+            <select id="parentCategory" class="form-control">
+              <option value="">-- 新增職能分類 --</option>
+              <option value="1">基金管理技能</option>
+              <option value="2">申報作業技能</option>
+              <option value="3">系統操作技能</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="categoryName">名稱</label>
+            <input type="text" id="categoryName" class="form-control" placeholder="輸入職能分類名稱" required>
+          </div>
+
+          <div class="form-group">
+            <label for="displayOrder">顯示順序(由小到大)</label>
+            <input type="number" id="displayOrder" class="form-control" value="1" min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="categoryStatus">Enable</label>
+            <select id="categoryStatus" class="form-control">
+              <option value="1">啟用</option>
+              <option value="0">停用</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeSkillCategoryModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveSkillCategory()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工作項目管理 Modal -->
+  <div id="taskItemModal" class="modal">
+    <div class="modal-content" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 id="taskItemModalTitle">工作管理</h2>
+        <button class="modal-close" onclick="closeTaskItemModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="taskItemForm">
+          <div class="form-group">
+            <label for="taskSkillCategory">職能分類</label>
+            <select id="taskSkillCategory" class="form-control" disabled>
+              <option value="1">基金管理技能</option>
+              <option value="2">申報作業技能</option>
+              <option value="3">系統操作技能</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemSelect">工作項目</label>
+            <select id="taskItemSelect" class="form-control" onchange="handleTaskItemChange()">
+              <option value="">-- 新增工作項目 --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemName">工作名稱</label>
+            <input type="text" id="taskItemName" class="form-control" placeholder="輸入工作項目名稱" required>
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemDescription">描述</label>
+            <textarea id="taskItemDescription" class="form-control" rows="4" placeholder="輸入工作項目描述"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemFilePath">文件路徑（選填）</label>
+            <input type="text" id="taskItemFilePath" class="form-control" placeholder="例：共享資料夾\資料文檔.docx">
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemPeriodicity">週期性</label>
+            <select id="taskItemPeriodicity" class="form-control">
+              <option value="once">一次性</option>
+              <option value="daily">每天</option>
+              <option value="weekly">每週</option>
+              <option value="biweekly">每雙週</option>
+              <option value="monthly">每月</option>
+              <option value="bimonthly">每2個月</option>
+              <option value="quarterly">每季</option>
+              <option value="semiannual">每半年</option>
+              <option value="annual">每年</option>
+              <option value="irregular">不定時</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemSOPPath">相關 SOP 文件（含路徑，選填）</label>
+            <input type="text" id="taskItemSOPPath" class="form-control" placeholder="例：共享資料夾\\SOP\\流程說明.docx">
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemRegulationPath">依據辦法或程序（含路徑，選填）</label>
+            <input type="text" id="taskItemRegulationPath" class="form-control" placeholder="例：共享資料夾\\制度\\辦法.pdf">
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+              <label for="taskItemParticipatingDepartments" style="margin-bottom: 0;">其他參與部門 (可複選)</label>
+              <button type="button" class="btn btn--ghost btn--sm" onclick="clearParticipatingDepartments()">清空</button>
+            </div>
+            <select id="taskItemParticipatingDepartments" class="form-control" multiple style="height: 100px;">
+              <!-- Options will be populated by JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskItemOrder">顯示順序(由小到大)</label>
+            <input type="number" id="taskItemOrder" class="form-control" value="1" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="taskItemAutomation">是否自動化</label>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:6px;">
+              <label style="display:flex; gap:6px; align-items:center;"><input type="radio" id="taskItemAuto" name="taskItemAutomation" value="auto"> 自動</label>
+              <label style="display:flex; gap:6px; align-items:center;"><input type="radio" id="taskItemManual" name="taskItemAutomation" value="manual"> 手動</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="taskItemStatus">Enable</label>
+            <select id="taskItemStatus" class="form-control">
+              <option value="1">啟用</option>
+              <option value="0">停用</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeTaskItemModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveTaskItem()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人員管理 Modal -->
+  <div id="employeeModal" class="modal">
+    <div class="modal-content" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="employeeModalTitle">人員管理</h2>
+        <button class="modal-close" onclick="closeEmployeeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="employeeForm">
+          <div class="form-group">
+            <label for="empName">姓名</label>
+            <input type="text" id="empName" class="form-control" placeholder="輸入姓名" required>
+          </div>
+          <div class="form-group">
+            <label for="empDepartment">部門</label>
+            <input type="text" id="empDepartment" class="form-control" placeholder="例：基金部、結帳部、系統部" required>
+          </div>
+          <div class="form-group">
+            <label for="empYears">年資（年）</label>
+            <input type="number" id="empYears" class="form-control" placeholder="輸入年數" min="0" step="0.5" required>
+          </div>
+          <div class="form-group">
+            <label for="empSkills">技能（逗號分隔）</label>
+            <textarea id="empSkills" class="form-control" rows="3" placeholder="例：基金淨值計算,投資組合分析,風險評估"></textarea>
+          </div>
+          <input type="hidden" id="empIndex">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeEmployeeModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveEmployee()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 作業風險通報 Modal -->
+  <div id="riskModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 id="riskModalTitle">作業風險通報管理</h2>
+        <button class="modal-close" onclick="closeRiskModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="riskForm">
+          <div class="form-group">
+            <label for="riskDate">日期</label>
+            <input type="date" id="riskDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="riskEmployee">人員</label>
+            <select id="riskEmployee" class="form-control" required>
+              <option value="">-- 選擇人員 --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>影響作業 (可多選)</label>
+            <div id="riskTasksContainer" style="max-height: 150px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px;">
+              <!-- 由 JS 動態生成 checkboxes -->
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="riskIssue">風險描述</label>
+            <textarea id="riskIssue" class="form-control" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>改善措施</label>
+            <div id="riskMeasuresContainer">
+              <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <input type="text" class="form-control risk-measure-input" placeholder="輸入改善措施">
+                <button type="button" class="btn btn--ghost" onclick="addRiskMeasureInput()">➕</button>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" id="riskIndex">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeRiskModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveRisk()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 作業疏失 Modal -->
+  <div id="errorModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 id="errorModalTitle">作業疏失管理</h2>
+        <button class="modal-close" onclick="closeErrorModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="errorForm">
+          <div class="form-group">
+            <label for="errorDate">日期</label>
+            <input type="date" id="errorDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="errorEmployee">人員</label>
+            <select id="errorEmployee" class="form-control" required>
+              <option value="">-- 選擇人員 --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="errorTask">對應作業</label>
+            <select id="errorTask" class="form-control" required>
+              <option value="">-- 選擇作業 --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="errorIssue">疏失內容</label>
+            <textarea id="errorIssue" class="form-control" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="errorMeasures">改善措施</label>
+            <textarea id="errorMeasures" class="form-control" rows="3" placeholder="多項請以換行分隔"></textarea>
+          </div>
+          <input type="hidden" id="errorIndex">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeErrorModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveError()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 貢獻度/優化 Modal -->
+  <div id="contributionModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 id="contributionModalTitle">貢獻度/優化管理</h2>
+        <button class="modal-close" onclick="closeContributionModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="contributionForm">
+          <div class="form-group">
+            <label for="contributionDate">日期</label>
+            <input type="date" id="contributionDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="contributionEmployee">人員</label>
+            <select id="contributionEmployee" class="form-control" required>
+              <option value="">-- 選擇人員 --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contributionTask">對應作業</label>
+            <select id="contributionTask" class="form-control" required>
+              <option value="">-- 選擇作業 --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contributionDesc">優化描述</label>
+            <textarea id="contributionDesc" class="form-control" rows="4" required></textarea>
+          </div>
+          <input type="hidden" id="contributionIndex">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeContributionModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveContribution()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 關鍵人才指數 Modal -->
+  <div id="keyTalentModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 id="keyTalentModalTitle">關鍵人才指數編輯</h2>
+        <button class="modal-close" onclick="closeKeyTalentModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="keyTalentForm">
+          <div class="form-group">
+            <label for="keyTalentEmployee">人員</label>
+            <select id="keyTalentEmployee" class="form-control" required onchange="loadKeyTalentData()">
+              <option value="">-- 選擇人員 --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="kpiAchievementRate">KPI 超額達成率 (%)</label>
+            <input type="number" id="kpiAchievementRate" class="form-control" min="0" max="200" step="1" placeholder="例: 115" required>
+            <small style="color: #64748b; font-size: 0.8rem;">超過100%代表超額達成</small>
+          </div>
+          <div class="form-group">
+            <label for="keyCertCount">關鍵證照數量 (張)</label>
+            <input type="number" id="keyCertCount" class="form-control" min="0" max="10" step="1" placeholder="例: 2" required>
+            <small style="color: #64748b; font-size: 0.8rem;">具備公司定義的關鍵核心技術證照數量</small>
+          </div>
+          <div class="form-group">
+            <label for="improvementROI">改善案效益 ROI (元)</label>
+            <input type="number" id="improvementROI" class="form-control" min="0" step="1000" placeholder="例: 120000" required>
+            <small style="color: #64748b; font-size: 0.8rem;">提出的改善建議被採納後，換算節省的工時或成本</small>
+          </div>
+          <div class="form-group">
+            <label for="mentoringHours">內部講師/導師時數 (小時)</label>
+            <input type="number" id="mentoringHours" class="form-control" min="0" max="1000" step="1" placeholder="例: 24" required>
+            <small style="color: #64748b; font-size: 0.8rem;">指導新人或分享知識的次數與時數</small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" onclick="closeKeyTalentModal()">取消</button>
+        <button class="btn btn--primary" onclick="saveKeyTalent()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .modal .btn--ghost {
+      color: var(--ctbc-green-dark);
+      border-color: var(--ctbc-gray-200);
+    }
+    .modal .btn--ghost:hover {
+      color: white;
+      background: var(--ctbc-green-dark);
+    }
+  </style>
+
+  <footer class="site-footer">
+    <p>2025 作業管理平台 • 管理分頁</p>
+  </footer>
+
+  <script defer src="js/app.js"></script>
+  <script>
+    // 頁籤切換
+    document.querySelectorAll('#adminTabs .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        
+        // 更新頁籤狀態
+        document.querySelectorAll('#adminTabs .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // 更新面板顯示
+        document.querySelectorAll('.admin-panel').forEach(panel => {
+          panel.style.display = panel.dataset.panel === target ? 'block' : 'none';
+        });
+      });
+    });
+
+    // 開啟新增職能分類 Modal
+    document.getElementById('addSkillCategoryBtn')?.addEventListener('click', () => {
+      document.getElementById('skillCategoryModalTitle').textContent = '職能分類管理';
+      document.getElementById('skillCategoryForm').reset();
+      document.getElementById('displayOrder').value = '1';
+      document.getElementById('categoryStatus').value = '1';
+      document.getElementById('skillCategoryModal').classList.add('active');
+    });
+
+    // 關閉 Modal
+    function closeSkillCategoryModal() {
+      document.getElementById('skillCategoryModal').classList.remove('active');
+    }
+
+    // 編輯職能分類
+    function editSkillCategory(id) {
+      // 這裡應該根據 id 載入資料
+      document.getElementById('skillCategoryModalTitle').textContent = '編輯職能分類';
+      document.getElementById('skillCategoryModal').classList.add('active');
+      
+      // 示例資料填充
+      const categories = {
+        1: { name: '基金管理技能', order: 1, status: '1' },
+        2: { name: '申報作業技能', order: 2, status: '1' },
+        3: { name: '系統操作技能', order: 3, status: '1' }
+      };
+      
+      if (categories[id]) {
+        document.getElementById('categoryName').value = categories[id].name;
+        document.getElementById('displayOrder').value = categories[id].order;
+        document.getElementById('categoryStatus').value = categories[id].status;
+      }
+    }
+
+    // 刪除職能分類
+    function deleteSkillCategory(id) {
+      if (confirm('確定要刪除此職能分類嗎？')) {
+        alert('刪除功能待實作');
+      }
+    }
+
+    // 儲存職能分類
+    function saveSkillCategory() {
+      const form = document.getElementById('skillCategoryForm');
+      if (form.checkValidity()) {
+        alert('儲存成功！（功能待實作）');
+        closeSkillCategoryModal();
+      } else {
+        form.reportValidity();
+      }
+    }
+
+    // 點擊 Modal 背景關閉
+    document.getElementById('skillCategoryModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'skillCategoryModal') {
+        closeSkillCategoryModal();
+      }
+    });
+
+    // ESC 鍵關閉 Modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeSkillCategoryModal();
+        closeTaskItemModal();
+      }
+    });
+
+    // ========== 工作項目管理相關功能 ==========
+    
+    // 示例工作項目資料 (包含週期性、SOP 路徑、依據辦法或程序路徑)
+    const taskItemsData = {
+      1: [ // 基金管理技能
+        { id: 101, name: '基金淨值計算', description: '計算基金每日淨值', filePath: '', order: 1, status: '1', automation: 'auto', periodicity: 'daily', sopPath: '', regulationPath: '', participatingDepartments: ['結帳部'] },
+        { id: 102, name: '投資組合分析', description: '分析投資組合配置與績效', filePath: '', order: 2, status: '1', automation: 'manual', periodicity: 'weekly', sopPath: '', regulationPath: '', participatingDepartments: [] },
+        { id: 103, name: '風險評估', description: '評估投資風險指標', filePath: '', order: 3, status: '1', automation: 'manual', periodicity: 'monthly', sopPath: '', regulationPath: '', participatingDepartments: ['結帳部', '系統部'] },
+        { id: 104, name: '績效報告製作', description: '製作基金績效報告', filePath: '', order: 4, status: '1', automation: 'auto', periodicity: 'monthly', sopPath: '', regulationPath: '', participatingDepartments: [] }
+      ],
+      2: [ // 申報作業技能
+        { id: 201, name: '法規遵循', description: '確保符合相關法規要求', filePath: '', order: 1, status: '1', automation: 'manual', periodicity: 'monthly', sopPath: '', regulationPath: '', participatingDepartments: [] },
+        { id: 202, name: '報表製作', description: '製作各類申報報表', filePath: '', order: 2, status: '1', automation: 'auto', periodicity: 'monthly', sopPath: '', regulationPath: '', participatingDepartments: ['基金部'] },
+        { id: 203, name: '資料審核', description: '審核申報資料正確性', filePath: '', order: 3, status: '1', automation: 'auto', periodicity: 'monthly', sopPath: '', regulationPath: '', participatingDepartments: ['基金部'] },
+        { id: 204, name: '文件管理', description: '管理申報相關文件', filePath: '', order: 4, status: '1', automation: 'manual', periodicity: 'irregular', sopPath: '', regulationPath: '', participatingDepartments: [] }
+      ],
+      3: [ // 系統操作技能
+        { id: 301, name: '資料庫管理', description: '管理與維護資料庫系統', filePath: '', order: 1, status: '1', automation: 'manual', periodicity: 'daily', sopPath: '', regulationPath: '', participatingDepartments: [] },
+        { id: 302, name: '報表系統操作', description: '操作報表系統產出報表', filePath: '', order: 2, status: '1', automation: 'manual', periodicity: 'daily', sopPath: '', regulationPath: '', participatingDepartments: ['基金部', '結帳部'] },
+        { id: 303, name: '資料整合與匯出', description: '整合並匯出各系統資料', filePath: '', order: 3, status: '1', automation: 'auto', periodicity: 'weekly', sopPath: '', regulationPath: '', participatingDepartments: [] }
+      ]
+    };
+
+    let currentCategoryId = null;
+    let currentCategoryName = '';
+
+    // 開啟工作項目管理 Modal
+    function openTaskItemModal(categoryId, categoryName) {
+      currentCategoryId = categoryId;
+      currentCategoryName = categoryName;
+      
+      document.getElementById('taskItemModalTitle').textContent = '工作管理';
+      document.getElementById('taskSkillCategory').value = categoryId;
+      
+      // 載入該分類的工作項目
+      loadTaskItemsToSelect(categoryId);
+      
+      // 重置表單
+      document.getElementById('taskItemForm').reset();
+      document.getElementById('taskSkillCategory').value = categoryId;
+      document.getElementById('taskItemOrder').value = '1';
+      // 新增欄位預設
+      document.getElementById('taskItemPeriodicity').value = 'once';
+      document.getElementById('taskItemSOPPath').value = '';
+      document.getElementById('taskItemRegulationPath').value = '';
+      document.getElementById('taskItemStatus').value = '1';
+      // 預設為「手動」
+      const manualRadio = document.querySelector('input[name="taskItemAutomation"][value="manual"]');
+      if (manualRadio) manualRadio.checked = true;
+
+      // Populate participating departments
+      const deptSelect = document.getElementById('taskItemParticipatingDepartments');
+      if (deptSelect && typeof employees !== 'undefined') {
+          const departments = [...new Set(employees.map(emp => emp.department).filter(Boolean))];
+          deptSelect.innerHTML = '';
+          departments.forEach(dept => {
+              const option = document.createElement('option');
+              option.value = dept;
+              option.textContent = dept;
+              deptSelect.appendChild(option);
+          });
+      }
+
+      document.getElementById('taskItemModal').classList.add('active');
+    }
+
+    // 載入工作項目到下拉選單
+    function loadTaskItemsToSelect(categoryId) {
+      const select = document.getElementById('taskItemSelect');
+      select.innerHTML = '<option value="">-- 新增工作項目 --</option>';
+      
+      const items = taskItemsData[categoryId] || [];
+      items.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = item.name;
+        select.appendChild(option);
+      });
+    }
+
+    // 處理工作項目選擇變更
+    function handleTaskItemChange() {
+      const selectedId = document.getElementById('taskItemSelect').value;
+      const deptSelect = document.getElementById('taskItemParticipatingDepartments');
+      
+      if (selectedId === '') {
+        // 新增模式
+        document.getElementById('taskItemForm').reset();
+        document.getElementById('taskSkillCategory').value = currentCategoryId;
+        document.getElementById('taskItemOrder').value = '1';
+        // 新增欄位預設
+        document.getElementById('taskItemPeriodicity').value = 'once';
+        document.getElementById('taskItemSOPPath').value = '';
+        document.getElementById('taskItemRegulationPath').value = '';
+        document.getElementById('taskItemStatus').value = '1';
+        const manualRadio = document.querySelector('input[name="taskItemAutomation"][value="manual"]');
+        if (manualRadio) manualRadio.checked = true;
+        
+        if(deptSelect) {
+          Array.from(deptSelect.options).forEach(o => o.selected = false);
+        }
+
+      } else {
+        // 編輯模式
+        const items = taskItemsData[currentCategoryId] || [];
+        const item = items.find(i => i.id == selectedId);
+        
+        if (item) {
+          document.getElementById('taskItemName').value = item.name;
+          document.getElementById('taskItemDescription').value = item.description || '';
+          document.getElementById('taskItemFilePath').value = item.filePath || '';
+          document.getElementById('taskItemPeriodicity').value = item.periodicity || 'once';
+          document.getElementById('taskItemSOPPath').value = item.sopPath || '';
+          document.getElementById('taskItemRegulationPath').value = item.regulationPath || '';
+          document.getElementById('taskItemOrder').value = item.order;
+          document.getElementById('taskItemStatus').value = item.status;
+          // 設定 automation radio
+          if (item.automation) {
+            const radio = document.querySelector('input[name="taskItemAutomation"][value="' + item.automation + '"]');
+            if (radio) radio.checked = true;
+          } else {
+            const manualRadio = document.querySelector('input[name="taskItemAutomation"][value="manual"]');
+            if (manualRadio) manualRadio.checked = true;
+          }
+
+          if (deptSelect) {
+              Array.from(deptSelect.options).forEach(option => {
+                  option.selected = (item.participatingDepartments || []).includes(option.value);
+              });
+          }
+        }
+      }
+    }
+
+    // 關閉工作項目 Modal
+    function closeTaskItemModal() {
+      document.getElementById('taskItemModal').classList.remove('active');
+      currentCategoryId = null;
+      currentCategoryName = '';
+    }
+
+    // 儲存工作項目
+    function saveTaskItem() {
+      const form = document.getElementById('taskItemForm');
+      if (form.checkValidity()) {
+        const selectedId = document.getElementById('taskItemSelect').value;
+        const name = document.getElementById('taskItemName').value;
+        const description = document.getElementById('taskItemDescription').value;
+        const filePath = document.getElementById('taskItemFilePath').value;
+        const periodicity = document.getElementById('taskItemPeriodicity').value;
+        const sopPath = document.getElementById('taskItemSOPPath').value;
+        const regulationPath = document.getElementById('taskItemRegulationPath').value;
+        const participatingDepartments = Array.from(document.getElementById('taskItemParticipatingDepartments').selectedOptions).map(opt => opt.text);
+        const order = document.getElementById('taskItemOrder').value;
+        const status = document.getElementById('taskItemStatus').value;
+        const automation = document.querySelector('input[name="taskItemAutomation"]:checked')?.value || 'manual';
+
+        const deptString = participatingDepartments.length > 0 ? `\n其他參與部門：${participatingDepartments.join(', ')}` : '';
+        
+        if (selectedId === '') {
+          alert(`新增工作項目成功！\n分類：${currentCategoryName}\n名稱：${name}\n自動化：${automation}\n週期性：${periodicity}\nSOP：${sopPath}\n依據辦法：${regulationPath}${deptString}\n（功能待實作）`);
+        } else {
+          alert(`編輯工作項目成功！\n分類：${currentCategoryName}\n名稱：${name}\n自動化：${automation}\n週期性：${periodicity}\nSOP：${sopPath}\n依據辦法：${regulationPath}${deptString}\n（功能待實作）`);
+        }
+        
+        closeTaskItemModal();
+      } else {
+        form.reportValidity();
+      }
+    }
+
+    // 清空參與部門選擇
+    function clearParticipatingDepartments() {
+      const deptSelect = document.getElementById('taskItemParticipatingDepartments');
+      if (deptSelect) {
+        Array.from(deptSelect.options).forEach(option => {
+          option.selected = false;
+        });
+      }
+    }
+
+    // 點擊 Modal 背景關閉工作項目 Modal
+    document.getElementById('taskItemModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'taskItemModal') {
+        closeTaskItemModal();
+      }
+    });
+
+    // ========== 工作指派管理相關功能 ==========
+    let selectedTaskId = null;
+    let selectedTaskName = '';
+
+    // 職能分類名稱對應
+    const categoryNames = {
+      1: '基金管理技能',
+      2: '申報作業技能',
+      3: '系統操作技能'
+    };
+
+    // 載入職能分類的工作項目
+    function loadCategoryTasks(categoryId) {
+      const taskContainer = document.getElementById('taskItemsForAssignment');
+      const items = taskItemsData[categoryId] || [];
+
+      // 更新職能分類的視覺效果
+      document.querySelectorAll('.category-item').forEach(el => {
+        el.style.borderLeftColor = '#ccc';
+        el.style.backgroundColor = 'transparent';
+      });
+      document.querySelector(`.category-item[data-category-id="${categoryId}"]`).style.borderLeftColor = '#2196F3';
+      document.querySelector(`.category-item[data-category-id="${categoryId}"]`).style.backgroundColor = '#e3f2fd';
+
+      // 生成工作項目按鈕
+      taskContainer.innerHTML = '';
+      if (items.length === 0) {
+        taskContainer.innerHTML = '<p style="color: #999; font-size: 14px; text-align: center; padding: 20px 0;">此分類暫無工作項目</p>';
+      } else {
+        items.forEach(item => {
+          const taskBtn = document.createElement('div');
+          taskBtn.style.cssText = 'padding: 10px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; transition: all 0.3s; background: #f9f9f9;';
+          taskBtn.textContent = item.name;
+          taskBtn.onclick = () => selectTask(item.id, item.name);
+          taskBtn.onmouseover = () => taskBtn.style.backgroundColor = '#f0f0f0';
+          taskBtn.onmouseout = () => taskBtn.style.backgroundColor = '#f9f9f9';
+          taskContainer.appendChild(taskBtn);
+        });
+      }
+
+      // 重置指派面板
+      resetAssignment();
+    }
+
+    // 選擇工作項目
+    function selectTask(taskId, taskName) {
+      selectedTaskId = taskId;
+      selectedTaskName = taskName;
+
+      // 更新工作項目的視覺效果
+      document.querySelectorAll('#taskItemsForAssignment > div').forEach(el => {
+        if (el.textContent === taskName) {
+          el.style.backgroundColor = '#bbdefb';
+          el.style.borderColor = '#2196F3';
+          el.style.fontWeight = 'bold';
+        } else {
+          el.style.backgroundColor = '#f9f9f9';
+          el.style.borderColor = '#ddd';
+          el.style.fontWeight = 'normal';
+        }
+      });
+
+      // 顯示指派面板
+      document.getElementById('selectedTaskName').textContent = `${taskName}`;
+      document.getElementById('assignmentPanel').style.display = 'block';
+      document.getElementById('noSelectionHint').style.display = 'none';
+
+      // 載入已保存的指派資訊（如果有的話）
+      loadAssignmentData(selectedTaskId);
+    }
+
+    // 載入已保存的指派資訊
+    function loadAssignmentData(taskId) {
+      // 這裡應該從後端載入資料，目前使用示例資料
+      // 使用新的員工索引格式 'emp_X'
+      const assignmentData = {
+        101: { principal: 'emp_0', delegate1: 'emp_1', delegate2: 'emp_2', delegate3: '' },
+        102: { principal: 'emp_1', delegate1: 'emp_2', delegate2: 'emp_3', delegate3: 'emp_0' },
+        201: { principal: 'emp_2', delegate1: '', delegate2: '', delegate3: '' },
+        301: { principal: 'emp_3', delegate1: 'emp_0', delegate2: '', delegate3: '' }
+      };
+
+      const data = assignmentData[taskId] || { principal: '', delegate1: '', delegate2: '', delegate3: '' };
+      document.getElementById('assignPrincipal').value = data.principal;
+      document.getElementById('assignDelegate1').value = data.delegate1;
+      document.getElementById('assignDelegate2').value = data.delegate2;
+      document.getElementById('assignDelegate3').value = data.delegate3;
+    }
+
+    // 儲存人員指派
+    function saveAssignment() {
+      if (!selectedTaskId) {
+        alert('請先選擇工作項目');
+        return;
+      }
+
+      const principal = document.getElementById('assignPrincipal').value;
+      if (!principal) {
+        alert('經辦人為必填項目');
+        return;
+      }
+
+      const delegate1 = document.getElementById('assignDelegate1').value;
+      const delegate2 = document.getElementById('assignDelegate2').value;
+      const delegate3 = document.getElementById('assignDelegate3').value;
+
+      // 獲取已選擇的人員名稱
+      const principalName = document.getElementById('assignPrincipal').options[document.getElementById('assignPrincipal').selectedIndex].text;
+      const delegate1Name = delegate1 ? document.getElementById('assignDelegate1').options[document.getElementById('assignDelegate1').selectedIndex].text : '未指派';
+      const delegate2Name = delegate2 ? document.getElementById('assignDelegate2').options[document.getElementById('assignDelegate2').selectedIndex].text : '未指派';
+      const delegate3Name = delegate3 ? document.getElementById('assignDelegate3').options[document.getElementById('assignDelegate3').selectedIndex].text : '未指派';
+
+      alert(`✅ 工作項目人員指派已儲存！\n\n工作項目：${selectedTaskName}\n\n經辦：${principalName}\n第1代理：${delegate1Name}\n第2代理：${delegate2Name}\n第3代理：${delegate3Name}\n\n（功能待實作）`);
+    }
+
+    // 清空指派
+    function resetAssignment() {
+      document.getElementById('assignPrincipal').value = '';
+      document.getElementById('assignDelegate1').value = '';
+      document.getElementById('assignDelegate2').value = '';
+      document.getElementById('assignDelegate3').value = '';
+    }
+
+    // ========== 初始化人員下拉選單 ==========
+    function initializeEmployeeSelects() {
+      // 從 app.js 取得員工資料（假設 app.js 已加載）
+      if (typeof employees === 'undefined') {
+        console.warn('員工資料未加載，請確保 app.js 已正確引入');
+        return;
+      }
+
+      // 為四個下拉選單填充員工選項
+      const selectIds = ['assignPrincipal', 'assignDelegate1', 'assignDelegate2', 'assignDelegate3'];
+      
+      selectIds.forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+
+        // 保留「-- 選擇 --」選項
+        const defaultOption = select.querySelector('option[value=""]');
+        select.innerHTML = defaultOption.outerHTML;
+
+        // 添加員工選項，僅顯示人名
+        employees.forEach((employee, index) => {
+          const option = document.createElement('option');
+          option.value = 'emp_' + index;
+          option.textContent = employee.name; // 僅顯示人名
+          select.appendChild(option);
+        });
+      });
+    }
+
+    // 頁面加載完成後初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeEmployeeSelects();
+    });
+
+    // 如果 app.js 載入較晚，也可在 app.js 加載完成後調用
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeEmployeeSelects);
+    } else {
+      initializeEmployeeSelects();
+    }
+
+    // ========== 人員管理相關功能 ==========
+    // 如果外部未提供 employees，使用範例資料作為後備
+    if (typeof employees === 'undefined') {
+      employees = [
+        { name: '張小明', department: '基金部', years: 6, skills: ['基金淨值計算', '投資組合分析', '風險評估'] },
+        { name: '李美玲', department: '結帳部', years: 4, skills: ['報表製作', '法規遵循', '資料審核'] },
+        { name: '王大華', department: '基金部', years: 3, skills: ['績效報告製作', '資料整合與匯出'] },
+        { name: '陳小芳', department: '結帳部', years: 2, skills: ['報表系統操作', '文件管理'] },
+        { name: '林志明', department: '基金部', years: 5, skills: ['基金淨值計算', '風險評估', '資料庫管理'] },
+        { name: '黃美容', department: '結帳部', years: 3, skills: ['法規遵循', '報表製作', '資料審核'] },
+        { name: '吳德安', department: '基金部', years: 4, skills: ['投資組合分析', '績效報告製作', '風險評估'] },
+        { name: '曾靖雯', department: '結帳部', years: 1, skills: ['文件管理', '報表系統操作', '資料整合與匯出'] },
+        { name: '陳志豪', department: '系統部', years: 2, skills: ['資料庫管理', '資料整合與匯出', '系統操作'] }
+      ];
+    }
+
+    // 將員工列表渲染到表格
+    function renderEmployeesTable() {
+      const tbody = document.getElementById('employeesTableBody');
+      tbody.innerHTML = '';
+      employees.forEach((emp, idx) => {
+        const tr = document.createElement('tr');
+        const skillsStr = Array.isArray(emp.skills) ? emp.skills.map(skill => (typeof skill === 'object' && skill.name) ? skill.name : skill).join('、') : (emp.skills || '');
+        tr.innerHTML = `
+          <td>${emp.name || ''}</td>
+          <td>${emp.department || ''}</td>
+          <td>${emp.years || 0}</td>
+          <td><span style="font-size:12px; color:#666;">${skillsStr}</span></td>
+          <td>
+            <button class="btn-icon" onclick="editEmployee(${idx})" title="編輯">✏️</button>
+            <button class="btn-icon" onclick="deleteEmployee(${idx})" title="刪除">🗑️</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 開啟新增/編輯人員 Modal
+    function openEmployeeModal(index) {
+      const title = document.getElementById('employeeModalTitle');
+      const form = document.getElementById('employeeForm');
+      form.reset();
+      document.getElementById('empIndex').value = '';
+
+      if (typeof index === 'number') {
+        title.textContent = '編輯人員';
+        const emp = employees[index] || {};
+        document.getElementById('empName').value = emp.name || '';
+        document.getElementById('empDepartment').value = emp.department || '';
+        document.getElementById('empYears').value = emp.years || '';
+        const skillsStr = Array.isArray(emp.skills) ? emp.skills.map(skill => (typeof skill === 'object' && skill.name) ? skill.name : skill).join(',') : (emp.skills || '');
+        document.getElementById('empSkills').value = skillsStr;
+        document.getElementById('empIndex').value = index;
+      } else {
+        title.textContent = '新增人員';
+      }
+
+      document.getElementById('employeeModal').classList.add('active');
+    }
+
+    function closeEmployeeModal() {
+      document.getElementById('employeeModal').classList.remove('active');
+    }
+
+    function editEmployee(index) {
+      openEmployeeModal(index);
+    }
+
+    function deleteEmployee(index) {
+      if (!confirm('確定要刪除此人員嗎？')) return;
+      employees.splice(index, 1);
+      renderEmployeesTable();
+      initializeEmployeeSelects();
+    }
+
+    function saveEmployee() {
+      const form = document.getElementById('employeeForm');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const idx = document.getElementById('empIndex').value;
+      const skillsInput = document.getElementById('empSkills').value.trim();
+      const emp = {
+        name: document.getElementById('empName').value.trim(),
+        department: document.getElementById('empDepartment').value.trim(),
+        years: parseInt(document.getElementById('empYears').value, 10) || 0,
+        skills: skillsInput ? skillsInput.split(',').map(s => s.trim()) : []
+      };
+
+      if (idx === '') {
+        employees.push(emp);
+        alert('新增人員成功（功能待串後端）');
+      } else {
+        employees[parseInt(idx, 10)] = emp;
+        alert('編輯人員成功（功能待串後端）');
+      }
+
+      closeEmployeeModal();
+      renderEmployeesTable();
+      initializeEmployeeSelects();
+    }
+
+    // 點擊 Modal 背景關閉人員 Modal
+    document.getElementById('employeeModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'employeeModal') closeEmployeeModal();
+    });
+
+    // Add button hook
+    document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeModal());
+
+    // ========== 作業風險/疏失/優化管理相關功能 ==========
+    
+    // 示例資料
+    let riskNotifications = [
+      { date: '2025/12/01', employee: '張小明', tasks: ['基金淨值計算', '風險評估'], issue: '風險指標參數設定偏移', measures: ['建立參數定期校對流程', '增加複核頻率'] }
+    ];
+    
+    let operationErrors = [
+      { date: '2025/11/10', employee: '張小明', task: '基金淨值計算', issue: '淨值計算公式引用錯誤', measures: '更新 Excel 範本、增加複核機制' },
+      { date: '2025/11/25', employee: '李美玲', task: '報表製作', issue: '月報數據加總錯誤', measures: '增加系統自動校對功能' }
+    ];
+    
+    let contributions = [
+      { date: '2025/10/20', employee: '張小明', task: '基金淨值計算', desc: '優化淨值計算自動化腳本，縮短 15 分鐘作業時間' },
+      { date: '2025/12/18', employee: '黃美容', task: '報表製作', desc: '提出報表自動化生成方案' }
+    ];
+
+    // 渲染表格
+    function renderRiskTable() {
+      const tbody = document.getElementById('riskTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      riskNotifications.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td>${item.employee}</td>
+          <td>${item.tasks.join('、')}</td>
+          <td>${item.issue}</td>
+          <td><ul style="margin:0; padding-left:20px;">${item.measures.map(m => `<li>${m}</li>`).join('')}</ul></td>
+          <td>
+            <button class="btn-icon" onclick="editRisk(${idx})">✏️</button>
+            <button class="btn-icon" onclick="deleteRisk(${idx})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderErrorTable() {
+      const tbody = document.getElementById('errorTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      operationErrors.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td>${item.employee}</td>
+          <td>${item.task}</td>
+          <td>${item.issue}</td>
+          <td>${item.measures}</td>
+          <td>
+            <button class="btn-icon" onclick="editError(${idx})">✏️</button>
+            <button class="btn-icon" onclick="deleteError(${idx})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderContributionTable() {
+      const tbody = document.getElementById('contributionTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      contributions.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td>${item.employee}</td>
+          <td>${item.task}</td>
+          <td>${item.desc}</td>
+          <td>
+            <button class="btn-icon" onclick="editContribution(${idx})">✏️</button>
+            <button class="btn-icon" onclick="deleteContribution(${idx})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 初始化下拉選單
+    function populateMaintenanceDropdowns() {
+      const empSelects = ['riskEmployee', 'errorEmployee', 'contributionEmployee'];
+      const taskSelects = ['errorTask', 'contributionTask'];
+      
+      const allTasks = [];
+      Object.values(taskItemsData).forEach(categoryTasks => {
+        categoryTasks.forEach(t => {
+          if (!allTasks.includes(t.name)) allTasks.push(t.name);
+        });
+      });
+
+      empSelects.forEach(id => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        select.innerHTML = '<option value="">-- 選擇人員 --</option>';
+        employees.forEach(emp => {
+          const opt = document.createElement('option');
+          opt.value = emp.name;
+          opt.textContent = emp.name;
+          select.appendChild(opt);
+        });
+      });
+
+      taskSelects.forEach(id => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        select.innerHTML = '<option value="">-- 選擇作業 --</option>';
+        allTasks.forEach(taskName => {
+          const opt = document.createElement('option');
+          opt.value = taskName;
+          opt.textContent = taskName;
+          select.appendChild(opt);
+        });
+      });
+
+      // Risk Tasks Checkboxes
+      const riskTasksContainer = document.getElementById('riskTasksContainer');
+      if (riskTasksContainer) {
+        riskTasksContainer.innerHTML = '';
+        allTasks.forEach(taskName => {
+          const label = document.createElement('label');
+          label.style.display = 'block';
+          label.style.marginBottom = '4px';
+          label.innerHTML = `<input type="checkbox" name="riskTask" value="${taskName}"> ${taskName}`;
+          riskTasksContainer.appendChild(label);
+        });
+      }
+    }
+
+    // Modal 控制
+    function openRiskModal(idx) {
+      populateMaintenanceDropdowns();
+      const form = document.getElementById('riskForm');
+      form.reset();
+      document.getElementById('riskMeasuresContainer').innerHTML = `
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="text" class="form-control risk-measure-input" placeholder="輸入改善措施">
+          <button type="button" class="btn btn--ghost" onclick="addRiskMeasureInput()">➕</button>
+        </div>
+      `;
+      
+      if (typeof idx === 'number') {
+        const item = riskNotifications[idx];
+        document.getElementById('riskDate').value = item.date.replace(/\//g, '-');
+        document.getElementById('riskEmployee').value = item.employee;
+        document.getElementById('riskIssue').value = item.issue;
+        document.getElementById('riskIndex').value = idx;
+        
+        // Checkboxes
+        const checks = document.querySelectorAll('input[name="riskTask"]');
+        checks.forEach(c => c.checked = item.tasks.includes(c.value));
+        
+        // Measures
+        const container = document.getElementById('riskMeasuresContainer');
+        container.innerHTML = '';
+        item.measures.forEach((m, i) => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
+          div.innerHTML = `
+            <input type="text" class="form-control risk-measure-input" value="${m}">
+            ${i === 0 ? '<button type="button" class="btn btn--ghost" onclick="addRiskMeasureInput()">➕</button>' : '<button type="button" class="btn btn--ghost" onclick="this.parentElement.remove()">➖</button>'}
+          `;
+          container.appendChild(div);
+        });
+      }
+      document.getElementById('riskModal').classList.add('active');
+    }
+
+    function addRiskMeasureInput() {
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
+      div.innerHTML = `
+        <input type="text" class="form-control risk-measure-input" placeholder="輸入改善措施">
+        <button type="button" class="btn btn--ghost" onclick="this.parentElement.remove()">➖</button>
+      `;
+      document.getElementById('riskMeasuresContainer').appendChild(div);
+    }
+
+    function closeRiskModal() { document.getElementById('riskModal').classList.remove('active'); }
+
+    function saveRisk() {
+      const date = document.getElementById('riskDate').value.replace(/-/g, '/');
+      const employee = document.getElementById('riskEmployee').value;
+      const issue = document.getElementById('riskIssue').value;
+      const tasks = Array.from(document.querySelectorAll('input[name="riskTask"]:checked')).map(c => c.value);
+      const measures = Array.from(document.querySelectorAll('.risk-measure-input')).map(i => i.value.trim()).filter(v => v);
+      
+      if (!date || !employee || tasks.length === 0 || !issue) { alert('請填寫完整資訊'); return; }
+      
+      const item = { date, employee, tasks, issue, measures };
+      const idx = document.getElementById('riskIndex').value;
+      
+      if (idx === '') riskNotifications.push(item);
+      else riskNotifications[idx] = item;
+      
+      closeRiskModal();
+      renderRiskTable();
+    }
+
+    function deleteRisk(idx) { if (confirm('確定刪除？')) { riskNotifications.splice(idx, 1); renderRiskTable(); } }
+
+    function editRisk(idx) {
+      openRiskModal(idx);
+    }
+
+    // Error Modal
+    function openErrorModal(idx) {
+      populateMaintenanceDropdowns();
+      document.getElementById('errorForm').reset();
+      document.getElementById('errorIndex').value = '';
+      if (typeof idx === 'number') {
+        const item = operationErrors[idx];
+        document.getElementById('errorDate').value = item.date.replace(/\//g, '-');
+        document.getElementById('errorEmployee').value = item.employee;
+        document.getElementById('errorTask').value = item.task;
+        document.getElementById('errorIssue').value = item.issue;
+        document.getElementById('errorMeasures').value = item.measures;
+        document.getElementById('errorIndex').value = idx;
+      }
+      document.getElementById('errorModal').classList.add('active');
+    }
+    function closeErrorModal() { document.getElementById('errorModal').classList.remove('active'); }
+    function saveError() {
+      const date = document.getElementById('errorDate').value.replace(/-/g, '/');
+      const employee = document.getElementById('errorEmployee').value;
+      const task = document.getElementById('errorTask').value;
+      const issue = document.getElementById('errorIssue').value;
+      const measures = document.getElementById('errorMeasures').value;
+      if (!date || !employee || !task || !issue) { alert('請填寫完整資訊'); return; }
+      const item = { date, employee, task, issue, measures };
+      const idx = document.getElementById('errorIndex').value;
+      if (idx === '') operationErrors.push(item);
+      else operationErrors[idx] = item;
+      closeErrorModal();
+      renderErrorTable();
+    }
+    function deleteError(idx) { if (confirm('確定刪除？')) { operationErrors.splice(idx, 1); renderErrorTable(); } }
+    function editError(idx) { openErrorModal(idx); }
+
+    // Contribution Modal
+    function openContributionModal(idx) {
+      populateMaintenanceDropdowns();
+      document.getElementById('contributionForm').reset();
+      document.getElementById('contributionIndex').value = '';
+      if (typeof idx === 'number') {
+        const item = contributions[idx];
+        document.getElementById('contributionDate').value = item.date.replace(/\//g, '-');
+        document.getElementById('contributionEmployee').value = item.employee;
+        document.getElementById('contributionTask').value = item.task;
+        document.getElementById('contributionDesc').value = item.desc;
+        document.getElementById('contributionIndex').value = idx;
+      }
+      document.getElementById('contributionModal').classList.add('active');
+    }
+    function closeContributionModal() { document.getElementById('contributionModal').classList.remove('active'); }
+    function saveContribution() {
+      const date = document.getElementById('contributionDate').value.replace(/-/g, '/');
+      const employee = document.getElementById('contributionEmployee').value;
+      const task = document.getElementById('contributionTask').value;
+      const desc = document.getElementById('contributionDesc').value;
+      if (!date || !employee || !task || !desc) { alert('請填寫完整資訊'); return; }
+      const item = { date, employee, task, desc };
+      const idx = document.getElementById('contributionIndex').value;
+      if (idx === '') contributions.push(item);
+      else contributions[idx] = item;
+      closeContributionModal();
+      renderContributionTable();
+    }
+    function deleteContribution(idx) { if (confirm('確定刪除？')) { contributions.splice(idx, 1); renderContributionTable(); } }
+    function editContribution(idx) { openContributionModal(idx); }
+
+    // Key Talent Index Management
+    function renderKeyTalentTable() {
+      const tbody = document.getElementById('keyTalentTableBody');
+      if (!tbody) return;
+      
+      tbody.innerHTML = employees.map((emp, idx) => {
+        const kt = emp.keyTalent || { kpiAchievementRate: 0, keyCertCount: 0, improvementROI: 0, mentoringHours: 0 };
+        return `
+          <tr>
+            <td><strong>${emp.name}</strong></td>
+            <td>${emp.department}</td>
+            <td style="text-align:center;">${kt.kpiAchievementRate || 0}</td>
+            <td style="text-align:center;">${emp.skills.length}</td>
+            <td style="text-align:center;">${kt.keyCertCount || 0}</td>
+            <td style="text-align:center;">${(kt.improvementROI || 0).toLocaleString()}</td>
+            <td style="text-align:center;">${kt.mentoringHours || 0}</td>
+            <td>
+              <button class="btn-icon" onclick="openKeyTalentModal('${emp.name}')" title="編輯">✏️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openKeyTalentModal(employeeName) {
+      const modal = document.getElementById('keyTalentModal');
+      const select = document.getElementById('keyTalentEmployee');
+      
+      // Populate employee dropdown
+      select.innerHTML = '<option value="">-- 選擇人員 --</option>' + 
+        employees.map(e => `<option value="${e.name}" ${e.name === employeeName ? 'selected' : ''}>${e.name}</option>`).join('');
+      
+      if (employeeName) {
+        loadKeyTalentData();
+      } else {
+        document.getElementById('keyTalentForm').reset();
+      }
+      
+      modal.classList.add('active');
+    }
+
+    function loadKeyTalentData() {
+      const employeeName = document.getElementById('keyTalentEmployee').value;
+      if (!employeeName) {
+        document.getElementById('keyTalentForm').reset();
+        return;
+      }
+      
+      const employee = employees.find(e => e.name === employeeName);
+      if (!employee || !employee.keyTalent) {
+        document.getElementById('kpiAchievementRate').value = '';
+        document.getElementById('keyCertCount').value = '';
+        document.getElementById('improvementROI').value = '';
+        document.getElementById('mentoringHours').value = '';
+        return;
+      }
+      
+      const kt = employee.keyTalent;
+      document.getElementById('kpiAchievementRate').value = kt.kpiAchievementRate || 0;
+      document.getElementById('keyCertCount').value = kt.keyCertCount || 0;
+      document.getElementById('improvementROI').value = kt.improvementROI || 0;
+      document.getElementById('mentoringHours').value = kt.mentoringHours || 0;
+    }
+
+    function closeKeyTalentModal() {
+      document.getElementById('keyTalentModal').classList.remove('active');
+    }
+
+    function saveKeyTalent() {
+      const employeeName = document.getElementById('keyTalentEmployee').value;
+      const kpiRate = parseFloat(document.getElementById('kpiAchievementRate').value);
+      const certCount = parseInt(document.getElementById('keyCertCount').value);
+      const roi = parseFloat(document.getElementById('improvementROI').value);
+      const hours = parseFloat(document.getElementById('mentoringHours').value);
+      
+      if (!employeeName || isNaN(kpiRate) || isNaN(certCount) || isNaN(roi) || isNaN(hours)) {
+        alert('請填寫完整資訊');
+        return;
+      }
+      
+      const employee = employees.find(e => e.name === employeeName);
+      if (!employee) {
+        alert('找不到該員工');
+        return;
+      }
+      
+      if (!employee.keyTalent) {
+        employee.keyTalent = {};
+      }
+      
+      employee.keyTalent.kpiAchievementRate = kpiRate;
+      employee.keyTalent.keyCertCount = certCount;
+      employee.keyTalent.improvementROI = roi;
+      employee.keyTalent.mentoringHours = hours;
+      
+      alert('儲存成功！');
+      closeKeyTalentModal();
+      renderKeyTalentTable();
+    }
+
+    // 初始渲染
+    document.addEventListener('DOMContentLoaded', () => {
+      renderEmployeesTable();
+      renderRiskTable();
+      renderErrorTable();
+      renderContributionTable();
+      renderKeyTalentTable();
+    });
+  </script>
+</body>
+</html>

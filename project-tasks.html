@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>專案任務 - 作業管理平台</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-brand">📋 作業管理平台</a>
+      <ul class="navbar-menu">
+        <li><a href="index.html">首頁</a></li>
+        <li><a href="skills.html">職能</a></li>
+        <li><a href="workflow.html">作業程序</a></li>
+        <li><a href="project-tasks.html" class="active">專案任務</a></li>
+        <li><a href="agency.html">總覽</a></li>
+        <li><a href="admin.html">管理</a></li>
+      </ul>
+      <div class="navbar-user">
+        <span class="user-info">👤 管理員 (Admin)</span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">登出</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding: 60px 0;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+      <h1 style="margin: 0 0 8px 0;">🎯 專案任務管理</h1>
+      <p style="margin: 0; font-size: 1rem; opacity: 0.9;">管理重要專案任務與時程，如基金IPO、基金配息等</p>
+    </div>
+  </section>
+
+  <main style="max-width: 1200px; margin: 20px auto 60px; padding: 0 20px;">
+    <!-- 專案任務管理區塊 -->
+    <section style="background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+          <h2 style="margin: 0 0 4px 0; color: #1e293b; font-size: 1.25rem;">專案任務列表</h2>
+          <p style="margin: 0; color: #64748b; font-size: 0.9rem;">點擊卡片查看專案執行步驟與時程安排</p>
+        </div>
+      </div>
+      
+      <!-- 篩選標籤 -->
+      <div id="projectTaskFilters" style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+        <button class="filter-chip active" data-filter="all" style="padding: 6px 16px; border: 1px solid #e2e8f0; border-radius: 20px; background: #3b82f6; color: white; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;">
+          全部
+        </button>
+        <button class="filter-chip" data-filter="進行中" style="padding: 6px 16px; border: 1px solid #e2e8f0; border-radius: 20px; background: white; color: #475569; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;">
+          進行中
+        </button>
+        <button class="filter-chip" data-filter="已完成" style="padding: 6px 16px; border: 1px solid #e2e8f0; border-radius: 20px; background: white; color: #475569; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;">
+          已完成
+        </button>
+        <button class="filter-chip" data-filter="規劃中" style="padding: 6px 16px; border: 1px solid #e2e8f0; border-radius: 20px; background: white; color: #475569; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;">
+          規劃中
+        </button>
+      </div>
+      
+      <div id="projectTaskList" class="procedure-cards">
+        <!-- 專案任務卡片將由 JS 動態生成 -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>2025 作業管理平台 • 專案任務管理</p>
+  </footer>
+
+  <!-- 專案任務詳情模態窗口 -->
+  <div id="projectTaskDetailModal" class="modal">
+    <div class="modal__content" style="max-width: 900px;">
+      <div class="modal__header">
+        <h3>🎯 專案任務詳情</h3>
+        <button id="projectTaskDetailModalClose" class="modal__close" aria-label="關閉">&times;</button>
+      </div>
+      <div id="projectTaskDetailBody" class="modal__body">
+        <!-- 內容將動態填充 -->
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/app.js"></script>
+</body>
+</html>

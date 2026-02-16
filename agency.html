@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>職能總覽看板 - 作業管理平台</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/module.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-brand">📋 作業管理平台</a>
+      <ul class="navbar-menu">
+        <li><a href="index.html">首頁</a></li>
+        <li><a href="skills.html">職能</a></li>
+        <li><a href="workflow.html">作業程序</a></li>
+        <li><a href="project-tasks.html">專案任務</a></li>
+        <li><a href="agency.html" class="active">總覽</a></li>
+        <li><a href="admin.html">管理</a></li>
+      </ul>
+      <div class="navbar-user">
+        <span class="user-info">👤 管理員 (Admin)</span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">登出</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" style="padding: 60px 0;">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+      <div>
+        <h1 style="margin: 0;">🔄 職能總覽 - <span style="margin: 0 0 0 0; font-size: 20px; color: #ffffff;">基金會計科</span></h1>        
+      </div>
+      <input id="agencySearch" class="form-input" type="search" placeholder="搜尋職能或人員" style="max-width: 300px;">
+    </div>
+  </section>
+
+  <main style="max-width: 1200px; margin: 20px auto 60px; padding: 0 20px;">
+    <!-- Category Tabs -->
+    <div id="categoryTabsContainer" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #e5e7eb;">
+      <div style="display: flex; gap: 0;">
+        <button class="category-tab active" data-category="all">全部職能</button>
+        <button class="category-tab" data-category="基金申報">基金申報 (4)</button>
+        <button class="category-tab" data-category="基金結帳">基金結帳 (5)</button>
+        <button class="category-tab" data-category="系統需求">系統需求 (4)</button>
+        <button class="category-tab" data-category="行政庶務">行政庶務 (3)</button>
+      </div>
+      <button class="btn btn--primary btn--sm" id="openAddAgencyCard">新增卡片</button>
+    </div>
+
+    <!-- Task Cards Grid -->
+    <div id="agencyBoard" class="task-cards-grid"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>2025 作業管理平台 • 代理查詢</p>
+  </footer>
+
+  <!-- SOP 模態窗口 -->
+  <div id="sopModal" class="modal">
+    <div class="modal__content">
+      <div class="modal__header">
+        <h3>📄 SOP 文件資訊</h3>
+        <button id="sopModalClose" class="modal__close" aria-label="關閉">&times;</button>
+      </div>
+      <div id="sopModalBody" class="modal__body">
+        <!-- SOP 內容將動態填充 -->
+      </div>
+      <div class="modal__footer">
+        <button id="closeSopModal" class="btn btn-secondary">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增卡片模態窗口 -->
+  <div id="addAgencyModal" class="modal">
+    <div class="modal__content" style="max-width: 720px;">
+      <div class="modal__header">
+        <h3>➕ 新增職能卡片</h3>
+        <button id="closeAddAgencyModal" class="modal__close" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="form-row">
+          <label for="agencyCategory">職能分類</label>
+          <select id="agencyCategory" class="form-input"></select>
+        </div>
+        <div class="form-row">
+          <label for="agencyTaskName">作業名稱</label>
+          <input id="agencyTaskName" class="form-input" type="text" placeholder="輸入作業名稱" />
+        </div>
+        <div class="form-row">
+          <label for="agencyOwner">經辦</label>
+          <input id="agencyOwner" class="form-input" type="text" placeholder="輸入經辦人" />
+        </div>
+        <div class="form-row">
+          <label for="agencyDeputy">代理</label>
+          <input id="agencyDeputy" class="form-input" type="text" placeholder="輸入代理人（選填）" />
+        </div>
+        <div class="form-row">
+          <label for="agencyTime">執行時間</label>
+          <input id="agencyTime" class="form-input" type="time" />
+        </div>
+        <div class="form-row">
+          <label for="agencyDesc">摘要</label>
+          <textarea id="agencyDesc" class="form-input" rows="3" placeholder="輸入作業摘要"></textarea>
+        </div>
+        <div class="form-row" style="margin-bottom: 6px;">
+          <label>新增文件（選填，可多筆）</label>
+        </div>
+        <div id="agencySopList" style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="agency-sop-item" style="display: grid; grid-template-columns: 140px 1fr 1fr auto; gap: 10px; align-items: center;">
+            <select class="form-input agency-sop-type">
+              <option value="SOP 文件">SOP 文件</option>
+              <option value="依據法源 / 程序">依據法源 / 程序</option>
+              <option value="其他類">其他類</option>
+            </select>
+            <input class="form-input agency-sop-title" type="text" placeholder="文件標題" />
+            <input class="form-input agency-sop-path" type="text" placeholder="文件路徑" />
+            <button type="button" class="btn btn--ghost btn--sm remove-sop-item">移除</button>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <button type="button" class="btn btn--primary btn--sm" id="addSopItem">＋新增一筆文件</button>
+        </div>
+      </div>
+      <div class="modal__footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="cancelAddAgency" class="btn btn--ghost">取消</button>
+        <button id="saveAgencyCard" class="btn btn--primary">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/app.js"></script>
+</body>
+</html>
